@@ -1,0 +1,24 @@
+name: Community catalog sync tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Check shell syntax
+        run: bash -n install.sh community-db-sync.sh install-community-db-sync.sh tests/test-community-db-sync.sh
+      - name: Validate catalog fixtures
+        run: bash tests/test-community-db-sync.sh
+      - name: Validate the live public community registry
+        run: |
+          curl --fail --silent --show-error --location --retry 3 https://raw.githubusercontent.com/thearxos/arx-pub-db/main/community.db --output "$RUNNER_TEMP/community.db"
+          bash community-db-sync.sh --validate "$RUNNER_TEMP/community.db"

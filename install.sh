@@ -3,6 +3,8 @@
 # installs it. No compiler, no build tools, no source. Run as root.
 set -eu
 
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+
 # the newest release unless ARX_VERSION names one (it used to be pinned to 0.1.1, so every
 # install got that build no matter what was released after it)
 VERSION="${ARX_VERSION:-latest}"
@@ -40,4 +42,9 @@ have="$(sha256sum "$TMP/arx.tar.gz" | cut -d' ' -f1)"
 mkdir "$TMP/b" && tar -xzf "$TMP/arx.tar.gz" -C "$TMP/b" --no-same-owner
 [ -f "$TMP/b/install.sh" ] && [ -f "$TMP/b/arx-core" ] || { echo "arx installer: the bundle is incomplete; nothing installed"; exit 1; }
 (cd "$TMP/b" && ARX_PREFIX="$PREFIX" bash install.sh </dev/null)
+
+# The CLI intentionally reads a local catalog snapshot for offline browsing. Keep
+# that snapshot current on existing and newly installed ArxOS machines.
+bash "$SCRIPT_DIR/install-community-db-sync.sh"
+
 echo "[arx] done. run: arx --help"

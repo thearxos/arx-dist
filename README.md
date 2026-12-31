@@ -63,11 +63,9 @@ packaged `/usr/share/arxos/community.db` without a network request. If that
 snapshot is missing, arx fetches the public catalog. An unreadable, non-UTF-8,
 or oversized snapshot returns an error instead of silently fetching a replacement.
 
-The catalog is a packaged snapshot, not a live feed. `ARXOS_COMMUNITY_DB=<URL>`
-explicitly selects another catalog source and takes precedence over the snapshot.
-Neither path writes a cache or requires sudo. Catalog reads are limited to 4 MiB.
-Offline browsing does not make package installation offline; community installation
-still requires opt-in and access to its source and dependencies.
+The catalog remains a local snapshot for fast offline browsing, but this distribution now installs a systemd refresh service. It fetches the current public registry over HTTPS at install time, shortly after boot, and daily thereafter. The service validates UTF-8, the six-field format, allowed categories, unique names, HTTPS repository URLs, and exact 40-hex immutable source pins before atomically replacing the snapshot. A failed request or invalid response leaves the last known-good snapshot untouched.
+
+The service is named `arx-community-db-sync.timer`; inspect it with `systemctl status arx-community-db-sync.timer` and run an immediate refresh with `sudo systemctl start arx-community-db-sync.service`. Existing ArxOS installations can activate the permanent repair once, without reinstalling the OS, by running `curl -fsSL https://raw.githubusercontent.com/thearxos/arx-dist/main/install-community-db-sync.sh | sudo bash` after this change merges. The regular `install.sh` also installs and starts the updater automatically. `ARXOS_COMMUNITY_DB=<URL>` remains an explicit per-command override. Catalog reads are limited to 4 MiB. Offline browsing does not make package installation offline; community installation still requires opt-in and access to its source and dependencies.
 
 ## Install
 
